@@ -384,6 +384,90 @@ const EXPERIENCE = [
   },
 ];
 
+
+/* Phone-only hero: real-size, stacked, readable (desktop keeps the full composition). */
+function MobileHero({ ready, go }: { ready: boolean; go: (id: string) => void }) {
+  return (
+    <section id="about" className="relative z-10 overflow-hidden px-5 pb-14 pt-24">
+      <div className="hero-glow" aria-hidden="true" />
+      <div className="relative z-10 mx-auto w-full max-w-md space-y-6">
+        <Reveal>
+          <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-emerald-300">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            Available for work
+          </span>
+        </Reveal>
+
+        <Reveal delay={60}>
+          <HeroTerminal start={ready} />
+        </Reveal>
+
+        <Reveal delay={120}>
+          <p className="font-display text-lg font-medium text-gray-300">Full-Stack &amp;</p>
+          <p className="font-display mt-1 text-[2.1rem] font-bold uppercase leading-[1.06] tracking-tight">
+            <span className="text-shimmer">AI / Machine Learning </span>
+            <br />
+            <span className="text-white">Developer</span>
+          </p>
+        </Reveal>
+
+        <Reveal delay={160}>
+          <p className="text-[15px] leading-relaxed text-gray-400">
+            Building practical AI/ML systems and the applications around them — from data and models to grounded AI experiences and usable interfaces.
+          </p>
+        </Reveal>
+
+        <Reveal delay={200} className="flex flex-wrap gap-3">
+          <button onClick={() => go("projects")} className="btn btn-primary">
+            View my work <Icon.ArrowDown className="h-4 w-4" />
+          </button>
+          <button onClick={() => go("contact")} className="btn btn-ghost">
+            Get in touch <Icon.ArrowUpRight className="h-4 w-4" />
+          </button>
+        </Reveal>
+
+        <Reveal delay={220} className="flex items-center gap-5 text-gray-400">
+          <a href="https://github.com/tojotk" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-white">
+            <Icon.Github className="h-6 w-6" />
+          </a>
+          <a href="https://www.linkedin.com/in/tojo-tom-kattakayam/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-white">
+            <Icon.Linkedin className="h-6 w-6" />
+          </a>
+          <a href="mailto:tojotom05@gmail.com" aria-label="Email" className="hover:text-white">
+            <Icon.Mail className="h-6 w-6" />
+          </a>
+          <a href="https://wa.me/918921981997" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="hover:text-white">
+            <Icon.Message className="h-6 w-6" />
+          </a>
+        </Reveal>
+
+        <Reveal delay={120} className="pt-4">
+          <Tilt max={4} glare={false} className="mx-auto w-[78%]">
+            <div className="hero-orbit" aria-hidden="true">
+              <i />
+              <i />
+            </div>
+            <span className="hero-chip" style={{ left: "-10%", top: "20%", "--dur": "7s" } as CSSProperties}>Generative AI</span>
+            <span className="hero-chip" style={{ right: "-10%", top: "42%", "--dur": "8.5s", "--del": "-2s" } as CSSProperties}>Computer Vision</span>
+            <span className="hero-chip" style={{ left: "-6%", bottom: "20%", "--dur": "6.5s", "--del": "-4s" } as CSSProperties}>RAG · NLP</span>
+            <div className="hero-figure hero-bob relative mx-auto">
+              <img
+                src="/photos/tojo-cutout.webp"
+                alt="Tojo Tom Kattakayam"
+                className="mx-auto max-h-[28rem] w-auto max-w-full object-contain"
+                style={{ filter: "drop-shadow(0 0 40px rgba(90,150,255,0.18))" }}
+              />
+            </div>
+          </Tilt>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 export default function App() {
   const [active, setActive] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -391,7 +475,8 @@ export default function App() {
   const navRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [pill, setPill] = useState({ left: 0, width: 0 });
   const DESIGN_WIDTH = 1280;
-  const [canvasScale, setCanvasScale] = useState(1);
+  const [canvasScale, setCanvasScale] = useState(() => (typeof window === "undefined" ? 1 : Math.min(1, window.innerWidth / DESIGN_WIDTH)));
+  const isMobile = canvasScale < 0.72;
 
   // Keep one consistent desktop composition across laptop and phone.
   // On narrow screens the complete 1280px composition is uniformly scaled
@@ -441,6 +526,10 @@ export default function App() {
     return () => window.removeEventListener("resize", place);
   }, [active, canvasScale]);
 
+  useEffect(() => {
+    if (isMobile) navRefs.current[active]?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [active, isMobile]);
+
   const go = (id: string) => {
     document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -457,14 +546,14 @@ export default function App() {
       <header
         className="fixed left-1/2 top-3 z-[100]"
         style={{
-          transform: `translateX(-50%) scale(${canvasScale})`,
+          transform: isMobile ? "translateX(-50%)" : `translateX(-50%) scale(${canvasScale})`,
           transformOrigin: "top center",
         }}
       >
         <nav
-          className={`glass flex w-fit items-center justify-center rounded-full px-5 py-2.5 transition-all duration-300 ${
-            scrolled ? "shadow-2xl shadow-black/50" : ""
-          }`}
+          className={`glass flex w-fit items-center rounded-full transition-all duration-300 ${
+            isMobile ? "no-scrollbar max-w-[calc(100vw-16px)] justify-start overflow-x-auto px-1.5 py-1" : "justify-center px-5 py-2.5"
+          } ${scrolled ? "shadow-2xl shadow-black/50" : ""}`}
           aria-label="Primary"
         >
           <ul className="relative flex items-center justify-center gap-1">
@@ -480,9 +569,9 @@ export default function App() {
                     navRefs.current[i] = el;
                   }}
                   onClick={() => go(link)}
-                  className={`font-display relative z-10 rounded-full px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${
-                    active === i ? "text-white" : "text-gray-400 hover:text-white"
-                  }`}
+                  className={`font-display relative z-10 whitespace-nowrap rounded-full font-semibold uppercase transition-colors ${
+                    isMobile ? "px-3 py-2 text-[10px] tracking-[0.12em]" : "px-5 py-2.5 text-[11px] tracking-[0.18em]"
+                  } ${active === i ? "text-white" : "text-gray-400 hover:text-white"}`}
                 >
                   {link}
                 </button>
@@ -491,6 +580,8 @@ export default function App() {
           </ul>
         </nav>
       </header>
+
+      {isMobile && <MobileHero ready={ready} go={go} />}
 
       <div
         className="portfolio-canvas relative mx-auto"
@@ -502,6 +593,7 @@ export default function App() {
       >
       <main className="relative z-10">
         {/* ================= Hero / About ================= */}
+        {!isMobile && (
         <section id="about" className="relative min-h-[100dvh] overflow-hidden px-10 pt-24">
           <div className="hero-glow" aria-hidden="true" />
 
@@ -590,6 +682,7 @@ export default function App() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ================= Tech marquee ================= */}
         <div className="marquee relative border-y border-white/[0.06] bg-black/20 py-5 backdrop-blur-sm" aria-hidden="true">
