@@ -1125,44 +1125,12 @@ body::after {
   }
 }
 
-/* giant outlined name marquee */
-.giant-marquee {
-  padding: 0.5rem 0;
-}
-.giant-track {
-  gap: 3rem;
-  animation-duration: 55s;
-}
-.giant-track span {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 6.5rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(143, 184, 255, 0.28);
-  transition: color 0.4s ease, -webkit-text-stroke-color 0.4s ease;
-}
-.giant-track span b {
-  font-weight: 400;
-  margin-left: 3rem;
-  -webkit-text-stroke: 0;
-  color: rgba(110, 200, 255, 0.45);
-}
-.giant-track span:hover {
-  color: rgba(143, 184, 255, 0.12);
-  -webkit-text-stroke-color: rgba(179, 224, 255, 0.8);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .aurora,
   .shoot,
   .flow-line,
   .flow-dot,
-  .flow-node,
-  .giant-track {
+  .flow-node {
     animation: none;
   }
   .reveal .chip {
@@ -1172,14 +1140,6 @@ body::after {
   }
 }
 
-@keyframes giant-scroll {
-  to {
-    transform: translateX(calc(-50% - 1.5rem));
-  }
-}
-.giant-track {
-  animation-name: giant-scroll;
-}
 
 
 /* lighter on phones and touch devices */

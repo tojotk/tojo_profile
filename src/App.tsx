@@ -1207,15 +1207,7 @@ export default function App() {
               />
             </div>
 
-            <div className="marquee giant-marquee mt-20" aria-hidden="true">
-              <div className="marquee-track giant-track">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <span key={i}>Tojo Tom Kattakayam <b>✦</b></span>
-                ))}
-              </div>
-            </div>
-
-            <footer className="mt-12 flex flex-row items-center justify-between gap-3 border-t border-white/10 pt-8 text-sm text-gray-500 flex-row">
+            <footer className="mt-24 flex flex-row items-center justify-between gap-3 border-t border-white/10 pt-8 text-sm text-gray-500 flex-row">
               <p>© {new Date().getFullYear()} Tojo Tom Kattakayam</p>
               <p>AI &amp; ML · Full-Stack Python · Kozhikode, India</p>
             </footer>
