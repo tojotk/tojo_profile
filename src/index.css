@@ -920,7 +920,7 @@ body::after {
 .aurora {
   position: absolute;
   border-radius: 50%;
-  opacity: 0.14;
+  opacity: 0.09;
   will-change: transform;
 }
 .aurora.a1 {
