@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Scene from "./components/Scene";
 import HeroTerminal from "./components/HeroTerminal";
-import { CursorFX, GhostNum, Icon, Loader, Magnetic, Reveal, ScrollProgress, ScrollSkew, SectionHeader, Sky, Tilt } from "./components/ui";
+import { CursorFX, GhostNum, Icon, Loader, Magnetic, Reveal, ScrollProgress, SectionHeader, Sky, Tilt } from "./components/ui";
 
 const NAV_LINKS = ["About", "Services", "Skills", "Projects", "Experience", "Profile", "Contact"] as const;
 
@@ -451,7 +451,6 @@ export default function App() {
       <ScrollProgress />
       <CursorFX />
       <Sky />
-      <ScrollSkew />
       <Scene activeIndex={active} />
 
       {/* ================= Fixed Navbar ================= */}

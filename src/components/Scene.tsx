@@ -120,7 +120,7 @@ export default function Scene({ activeIndex }: Props) {
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: false,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -129,7 +129,7 @@ export default function Scene({ activeIndex }: Props) {
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
     renderer.setPixelRatio(pixelRatio);
     renderer.setClearColor(0x000000, 0);
     mount.appendChild(renderer.domElement);
@@ -147,8 +147,8 @@ export default function Scene({ activeIndex }: Props) {
     scene.add(root);
 
     /* ---------- outer light-knot ---------- */
-    const T1 = 420;
-    const R1 = 26;
+    const T1 = 300;
+    const R1 = 18;
     const knotGeo = new THREE.TorusKnotGeometry(1.55, 0.52, T1, R1, 2, 3);
     const outer = knotPoints(knotGeo, T1, R1, 0.2, sprite, pixelRatio, ACCENT_A, ACCENT_B);
     net.add(outer.points);
@@ -238,7 +238,7 @@ export default function Scene({ activeIndex }: Props) {
     });
 
     /* ---------- dust ---------- */
-    const DUST = 520;
+    const DUST = 300;
     const dPos = new Float32Array(DUST * 3);
     for (let i = 0; i < DUST; i++) {
       dPos[i * 3] = (Math.random() - 0.5) * 28;
@@ -262,6 +262,7 @@ export default function Scene({ activeIndex }: Props) {
 
 
     /* ---------- floating code glyphs ---------- */
+    type Floater = { mesh: THREE.Object3D; spin: THREE.Vector3; base: THREE.Vector3; depth: number; phase: number };
     const GLYPHS = ["</>", "{ }", "λ", "0101", "∑", "AI", "[ ]", "=>", "py", "∇", "01", "#!"];
     const glyphGroup = new THREE.Group();
     scene.add(glyphGroup);
@@ -340,9 +341,31 @@ export default function Scene({ activeIndex }: Props) {
     let spinExtra = 0;
     let raf = 0;
 
+    // adaptive quality: if frames are slow, step the render resolution down
+    const levels = [pixelRatio, Math.min(pixelRatio, 1), 0.75];
+    let level = 0;
+    let acc = 0;
+    let frames = 0;
+
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const raw = clock.getDelta();
+      const dt = Math.min(raw, 0.05);
+      if (!document.hidden && raw < 0.5) {
+        acc += raw;
+        frames++;
+        if (frames === 40) {
+          if (acc / frames > 0.026 && level < levels.length - 1) {
+            level++;
+            renderer.setPixelRatio(levels[level]);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            outer.mat.uniforms.uPR.value = levels[level];
+            inner.mat.uniforms.uPR.value = levels[level];
+          }
+          acc = 0;
+          frames = 0;
+        }
+      }
       const motion = reduced ? 0 : 1;
       time += dt * motion;
 

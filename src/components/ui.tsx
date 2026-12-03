@@ -139,14 +139,18 @@ export function CursorFX() {
     const a = { x: -999, y: -999 };
     const d = { x: -999, y: -999 };
     let raf = 0;
+    let running = false;
     const onMove = (e: globalThis.PointerEvent) => {
       t.x = e.clientX;
       t.y = e.clientY;
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(loop);
+      }
       const el = e.target as HTMLElement | null;
       dot.current?.classList.toggle("is-link", !!el?.closest("a,button,[role=button]"));
     };
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
+    function loop() {
       a.x += (t.x - a.x) * 0.08;
       a.y += (t.y - a.y) * 0.08;
       d.x += (t.x - d.x) * 0.3;
@@ -155,7 +159,10 @@ export function CursorFX() {
       aura.current?.style.setProperty("--cy", `${a.y.toFixed(1)}px`);
       dot.current?.style.setProperty("--dx", `${d.x.toFixed(1)}px`);
       dot.current?.style.setProperty("--dy", `${d.y.toFixed(1)}px`);
-    };
+      const settled = Math.abs(t.x - a.x) < 0.3 && Math.abs(t.y - a.y) < 0.3 && Math.abs(t.x - d.x) < 0.3 && Math.abs(t.y - d.y) < 0.3;
+      if (settled) running = false;
+      else raf = requestAnimationFrame(loop);
+    }
     const onDown = (e: globalThis.PointerEvent) => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const burst = document.createElement("div");
@@ -168,7 +175,6 @@ export function CursorFX() {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
-    loop();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
@@ -493,38 +499,6 @@ export const Icon = {
     </svg>
   ),
 };
-
-/* ---------------- Scroll-speed skew (sections lean into the scroll) ---------------- */
-export function ScrollSkew() {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const root = document.documentElement;
-    let last = window.scrollY;
-    let lastT = performance.now();
-    let v = 0;
-    let cur = 0;
-    let raf = 0;
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      const now = performance.now();
-      const dt = Math.min((now - lastT) / 1000, 0.1);
-      lastT = now;
-      const y = window.scrollY;
-      const speed = dt > 0 ? (y - last) / dt : 0; // px per second
-      last = y;
-      v += (speed - v) * (1 - Math.exp(-dt * 10));
-      const target = Math.max(-2.2, Math.min(2.2, v * 0.0016));
-      cur += (target - cur) * (1 - Math.exp(-dt * 9));
-      root.style.setProperty("--sk", `${cur.toFixed(3)}deg`);
-    };
-    loop();
-    return () => {
-      cancelAnimationFrame(raf);
-      root.style.removeProperty("--sk");
-    };
-  }, []);
-  return null;
-}
 
 /* ---------------- Sky: aurora + shooting stars ---------------- */
 export function Sky() {

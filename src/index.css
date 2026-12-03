@@ -64,10 +64,8 @@ body {
 
 /* ---------- surfaces ---------- */
 .glass {
-  background: linear-gradient(180deg, rgba(12, 18, 38, 0.80), rgba(7, 11, 24, 0.76));
+  background: linear-gradient(180deg, rgba(12, 18, 38, 0.90), rgba(7, 11, 24, 0.88));
   border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.06) inset,
     0 30px 60px -30px rgba(0, 0, 0, 0.7);
@@ -159,11 +157,9 @@ body {
   opacity: 0;
   transform: perspective(1100px) translate3d(0, 44px, -60px) rotateX(9deg) scale(0.965);
   transform-origin: 50% 100%;
-  filter: blur(6px);
   transition:
     opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1),
-    filter 0.9s ease;
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--d, 0ms);
 }
 .reveal.in {
@@ -324,7 +320,6 @@ body::before {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgba(110, 200, 255, 0.12), rgba(50, 150, 230, 0.06) 48%, transparent 74%);
-  filter: blur(8px);
   pointer-events: none;
 }
 .hero-figure {
@@ -377,12 +372,11 @@ body::before {
 body::after {
   content: "";
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 90;
   pointer-events: none;
   opacity: 0.055;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation: grain 1.2s steps(6) infinite;
 }
 @keyframes grain {
   0% { transform: translate(0, 0); }
@@ -435,7 +429,6 @@ body::after {
   border: 1px solid rgba(143, 184, 255, 0.9);
   transform: translate3d(var(--dx, -999px), var(--dy, -999px), 0) scale(var(--ds, 1));
   transition: scale 0.25s ease, background 0.25s ease;
-  mix-blend-mode: difference;
   will-change: transform;
 }
 .cursor-dot.is-link {
@@ -522,7 +515,6 @@ body::after {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: text-shine 7s ease-in-out infinite;
 }
 .text-shimmer {
   background: linear-gradient(100deg, #b3e0ff 0%, #6ec8ff 30%, #8fb8ff 55%, #6ec8ff 80%, #b3e0ff 100%);
@@ -530,7 +522,6 @@ body::after {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: text-shine 8s ease-in-out infinite;
 }
 @keyframes text-shine {
   0%, 100% { background-position: 0% 50%; }
@@ -653,8 +644,6 @@ body::after {
   color: #bfdbfe;
   border: 1px solid rgba(143, 184, 255, 0.28);
   background: linear-gradient(180deg, rgba(18, 30, 62, 0.7), rgba(8, 12, 26, 0.6));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.8), 0 0 18px -8px rgba(74, 128, 240, 0.25);
   animation: chip-float var(--dur, 7s) ease-in-out infinite;
   animation-delay: var(--del, 0s);
@@ -748,9 +737,7 @@ body::after {
   overflow: hidden;
   border-radius: 1rem;
   border: 1px solid rgba(143, 184, 255, 0.22);
-  background: linear-gradient(180deg, rgba(10, 18, 40, 0.9), rgba(5, 9, 20, 0.92));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(180deg, rgba(10, 18, 40, 0.96), rgba(5, 9, 20, 0.97));
   box-shadow:
     0 0 0 1px rgba(74, 128, 240, 0.08),
     0 40px 80px -30px rgba(0, 0, 0, 0.9),
@@ -921,12 +908,6 @@ body::after {
   pointer-events: none;
 }
 
-/* sections lean into the scroll direction */
-main > section:not(#about) > div {
-  transform: skewY(var(--sk, 0deg));
-  transform-origin: 50% 50%;
-  will-change: transform;
-}
 
 /* aurora + shooting stars */
 .sky {
@@ -939,7 +920,6 @@ main > section:not(#about) > div {
 .aurora {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
   opacity: 0.14;
   will-change: transform;
 }
@@ -1177,9 +1157,6 @@ main > section:not(#about) > div {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  main > section:not(#about) > div {
-    transform: none;
-  }
   .aurora,
   .shoot,
   .flow-line,
@@ -1202,4 +1179,19 @@ main > section:not(#about) > div {
 }
 .giant-track {
   animation-name: giant-scroll;
+}
+
+
+/* lighter on phones and touch devices */
+@media (max-width: 900px), (pointer: coarse) {
+  .aurora,
+  .shoot,
+  body::after {
+    display: none;
+  }
+  .hero-orbit i,
+  .term-scan,
+  .flow-line {
+    animation: none;
+  }
 }
